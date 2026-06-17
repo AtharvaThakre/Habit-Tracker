@@ -1,0 +1,733 @@
+/* ===== SPREADSHEET HABIT TRACKER ===== */
+
+/* ---------- Root Variables ---------- */
+:root {
+  --sheet-bg: #f4f5f7;
+  --sheet-border: #dfe1e6;
+  --sheet-border-light: #ebedf0;
+  --sheet-text: #333340;
+  --sheet-text-secondary: #6b7280;
+  --sheet-text-muted: #9ca3af;
+  --sheet-white: #ffffff;
+  --sheet-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sheet-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --sheet-radius: 10px;
+  --sheet-radius-sm: 6px;
+
+  /* Pastel Week Colors */
+  --week1-bg: #fef2f2;
+  --week1-bar: #f87171;
+  --week1-header: #fde8e8;
+  --week1-text: #b91c1c;
+
+  --week2-bg: #fef9e7;
+  --week2-bar: #fbbf24;
+  --week2-header: #fdf3c7;
+  --week2-text: #92400e;
+
+  --week3-bg: #f0fdf4;
+  --week3-bar: #4ade80;
+  --week3-header: #dcfce7;
+  --week3-text: #166534;
+
+  --week4-bg: #eff6ff;
+  --week4-bar: #60a5fa;
+  --week4-header: #dbeafe;
+  --week4-text: #1e40af;
+
+  --week5-bg: #fdf4ff;
+  --week5-bar: #c084fc;
+  --week5-header: #f3e8ff;
+  --week5-text: #7e22ce;
+
+  --sidebar-width: 180px;
+  --cell-width: 38px;
+  --bar-max-height: 110px;
+  --header-row-h: 26px;
+  --dayname-row-h: 22px;
+  --date-row-h: 22px;
+  --stats-row-h: 22px;
+  --weekly-summary-h: 44px;
+  --checkbox-row-h: 34px;
+  --habit-header-h: 38px;
+  --habit-date-spacer-h: 48px;
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+.spreadsheet-dashboard {
+  font-family: var(--font-family);
+  background: var(--sheet-bg);
+  color: var(--sheet-text);
+  min-height: 100vh;
+  padding: 20px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.spreadsheet-dashboard *,
+.spreadsheet-dashboard *::before,
+.spreadsheet-dashboard *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Section Containers ---------- */
+.sheet-section {
+  background: var(--sheet-white);
+  border: 1px solid var(--sheet-border);
+  border-radius: var(--sheet-radius);
+  box-shadow: var(--sheet-shadow);
+  overflow: hidden;
+  animation: fade-in-up 0.5s ease-out both;
+}
+
+.sheet-section + .sheet-section {
+  margin-top: 14px;
+  animation-delay: 0.15s;
+}
+
+/* ---------- Section Header ---------- */
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--sheet-text);
+  padding: 12px 16px 8px;
+}
+
+/* ============================
+   TOP SECTION: WEEKLY OVERVIEW
+   ============================ */
+
+.weekly-overview {
+  display: flex;
+}
+
+/* --- Sidebar --- */
+.global-progress-sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  border-right: 1px solid var(--sheet-border);
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet-white);
+  z-index: 10;
+}
+
+/* Sidebar spacer rows — must match timeline row heights */
+.sidebar-header-spacer {
+  height: var(--header-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.sidebar-daynames-spacer {
+  height: var(--dayname-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.sidebar-dates-spacer {
+  height: var(--date-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+/* Global progress block — same height as bar-area */
+.sidebar-progress-block {
+  height: var(--bar-max-height);
+  border-bottom: 1px solid var(--sheet-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gp-inner {
+  text-align: center;
+}
+
+.gp-title {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--sheet-text-muted);
+  margin-bottom: 4px;
+}
+
+.gp-fraction {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--sheet-text);
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  transition: transform 0.3s ease;
+}
+
+.gp-percentage {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  color: #3b82f6;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Stat label rows — match stats-row height */
+.sidebar-stat-label-row {
+  height: var(--stats-row-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.sidebar-stat-label-row span {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--sheet-text-muted);
+}
+
+/* Weekly progress label — match weekly-summary height */
+.sidebar-weekly-label {
+  height: var(--weekly-summary-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+}
+
+.sidebar-weekly-label span {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--sheet-text-muted);
+}
+
+/* --- Timeline (right side) --- */
+.weekly-timeline {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.weekly-timeline::-webkit-scrollbar {
+  height: 6px;
+}
+
+.weekly-timeline::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.weekly-timeline::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.timeline-inner {
+  display: flex;
+  min-width: max-content;
+}
+
+/* --- Week Column --- */
+.week-column {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--sheet-border);
+}
+
+.week-column:last-child {
+  border-right: none;
+}
+
+/* Week Header */
+.week-header {
+  height: var(--header-row-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.week-column[data-week="1"] .week-header { background: var(--week1-header); color: var(--week1-text); }
+.week-column[data-week="2"] .week-header { background: var(--week2-header); color: var(--week2-text); }
+.week-column[data-week="3"] .week-header { background: var(--week3-header); color: var(--week3-text); }
+.week-column[data-week="4"] .week-header { background: var(--week4-header); color: var(--week4-text); }
+.week-column[data-week="5"] .week-header { background: var(--week5-header); color: var(--week5-text); }
+
+/* Day Names Row */
+.day-names-row {
+  display: flex;
+  height: var(--dayname-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.day-cell {
+  width: var(--cell-width);
+  min-width: var(--cell-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sheet-text-muted);
+  position: relative;
+}
+
+/* Day Dates Row */
+.day-dates-row {
+  display: flex;
+  height: var(--date-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.day-dates-row .day-cell {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sheet-text);
+}
+
+/* Today indicator */
+.day-cell.today {
+  position: relative;
+}
+
+.day-cell.today::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+/* Week background tints */
+.week-column[data-week="1"] .bar-area { background: var(--week1-bg); }
+.week-column[data-week="2"] .bar-area { background: var(--week2-bg); }
+.week-column[data-week="3"] .bar-area { background: var(--week3-bg); }
+.week-column[data-week="4"] .bar-area { background: var(--week4-bg); }
+.week-column[data-week="5"] .bar-area { background: var(--week5-bg); }
+
+/* Bar Area */
+.bar-area {
+  display: flex;
+  align-items: flex-end;
+  height: var(--bar-max-height);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.bar-container {
+  width: var(--cell-width);
+  min-width: var(--cell-width);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+
+.bar {
+  width: 16px;
+  border-radius: 4px 4px 2px 2px;
+  transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-height: 4px;
+}
+
+/* Bar colors per week */
+.week-column[data-week="1"] .bar { background: var(--week1-bar); }
+.week-column[data-week="2"] .bar { background: var(--week2-bar); }
+.week-column[data-week="3"] .bar { background: var(--week3-bar); }
+.week-column[data-week="4"] .bar { background: var(--week4-bar); }
+.week-column[data-week="5"] .bar { background: var(--week5-bar); }
+
+.bar.empty {
+  opacity: 0.15;
+}
+
+/* Stats rows */
+.stats-row {
+  display: flex;
+  height: var(--stats-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.stats-row:last-of-type {
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.stats-cell {
+  width: var(--cell-width);
+  min-width: var(--cell-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--sheet-text-secondary);
+  transition: color 0.3s ease;
+}
+
+/* Weekly Summary */
+.week-summary {
+  height: var(--weekly-summary-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.week-summary-fraction {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sheet-text);
+  line-height: 1.3;
+}
+
+.week-summary-pct {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  transition: all 0.4s ease;
+}
+
+.week-column[data-week="1"] .week-summary-pct { color: var(--week1-text); }
+.week-column[data-week="2"] .week-summary-pct { color: var(--week2-text); }
+.week-column[data-week="3"] .week-summary-pct { color: var(--week3-text); }
+.week-column[data-week="4"] .week-summary-pct { color: var(--week4-text); }
+.week-column[data-week="5"] .week-summary-pct { color: var(--week5-text); }
+
+
+/* ============================
+   BOTTOM SECTION: DAILY HABITS
+   ============================ */
+
+.daily-habits {
+  display: flex;
+}
+
+/* --- Left Sidebar --- */
+.habits-sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  border-right: 1px solid var(--sheet-border);
+  z-index: 10;
+  background: var(--sheet-white);
+}
+
+.habits-sidebar-header {
+  display: flex;
+  align-items: center;
+  height: var(--habit-header-h);
+  border-bottom: 1px solid var(--sheet-border);
+}
+
+.hs-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 16px;
+}
+
+.hs-label.name {
+  flex: 1;
+  color: #ef4444;
+}
+
+.hs-label.goals {
+  text-align: right;
+  color: var(--sheet-text-muted);
+}
+
+/* Date spacer — matches date header height in grid */
+.habits-sidebar-date-spacer {
+  height: var(--habit-date-spacer-h);
+  border-bottom: 1px solid var(--sheet-border);
+}
+
+/* Habit name rows */
+.habit-name-row {
+  display: flex;
+  align-items: center;
+  height: var(--checkbox-row-h);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--sheet-border-light);
+  transition: background 0.15s ease;
+}
+
+.habit-name-row:nth-child(even) {
+  background: #fafbfc;
+}
+
+.habit-name-row:hover {
+  background: #f0f1f4;
+}
+
+.habit-name {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sheet-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.habit-goal {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sheet-text-secondary);
+  min-width: 30px;
+  text-align: right;
+}
+
+/* --- Right Scrollable Grid --- */
+.habits-grid {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.habits-grid::-webkit-scrollbar {
+  height: 6px;
+}
+
+.habits-grid::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.habits-grid-inner {
+  min-width: max-content;
+}
+
+/* Date headers */
+.habits-date-header-row {
+  display: flex;
+  height: calc(var(--habit-header-h) + var(--habit-date-spacer-h));
+  border-bottom: 1px solid var(--sheet-border);
+}
+
+.habits-week-header {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--sheet-border);
+}
+
+.habits-week-header:last-child {
+  border-right: none;
+}
+
+.habits-week-title {
+  height: var(--habit-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.habits-week-title[data-week="1"] { background: var(--week1-header); color: var(--week1-text); }
+.habits-week-title[data-week="2"] { background: var(--week2-header); color: var(--week2-text); }
+.habits-week-title[data-week="3"] { background: var(--week3-header); color: var(--week3-text); }
+.habits-week-title[data-week="4"] { background: var(--week4-header); color: var(--week4-text); }
+.habits-week-title[data-week="5"] { background: var(--week5-header); color: var(--week5-text); }
+
+.habits-days-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.habits-day-cell {
+  width: var(--cell-width);
+  min-width: var(--cell-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--sheet-text-muted);
+  line-height: 1.3;
+}
+
+.habits-day-cell .date-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sheet-text);
+}
+
+.habits-day-cell.today .date-num {
+  color: #3b82f6;
+}
+
+/* Checkbox rows */
+.checkbox-row {
+  display: flex;
+  height: var(--checkbox-row-h);
+  border-bottom: 1px solid var(--sheet-border-light);
+}
+
+.checkbox-row:nth-child(even) {
+  background: #fafbfc;
+}
+
+.checkbox-cell {
+  width: var(--cell-width);
+  min-width: var(--cell-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle pastel tints on checkbox cells per week */
+.checkbox-cell[data-week="1"] { background-color: rgba(254, 242, 242, 0.35); }
+.checkbox-cell[data-week="2"] { background-color: rgba(254, 249, 231, 0.35); }
+.checkbox-cell[data-week="3"] { background-color: rgba(240, 253, 244, 0.35); }
+.checkbox-cell[data-week="4"] { background-color: rgba(239, 246, 255, 0.35); }
+.checkbox-cell[data-week="5"] { background-color: rgba(253, 244, 255, 0.35); }
+
+/* Override alternating row bg for tinted cells */
+.checkbox-row:nth-child(even) .checkbox-cell[data-week="1"] { background-color: rgba(254, 242, 242, 0.55); }
+.checkbox-row:nth-child(even) .checkbox-cell[data-week="2"] { background-color: rgba(254, 249, 231, 0.55); }
+.checkbox-row:nth-child(even) .checkbox-cell[data-week="3"] { background-color: rgba(240, 253, 244, 0.55); }
+.checkbox-row:nth-child(even) .checkbox-cell[data-week="4"] { background-color: rgba(239, 246, 255, 0.55); }
+.checkbox-row:nth-child(even) .checkbox-cell[data-week="5"] { background-color: rgba(253, 244, 255, 0.55); }
+
+/* Checkbox */
+.habit-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #d1d5db;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.habit-checkbox:hover {
+  border-color: #9ca3af;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1);
+}
+
+.habit-checkbox:active {
+  transform: scale(0.9);
+}
+
+.habit-checkbox.checked {
+  background: #4b5563;
+  border-color: #4b5563;
+  animation: checkbox-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.habit-checkbox.checked::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+  display: block;
+}
+
+.habit-checkbox.checked:hover {
+  background: #374151;
+  border-color: #374151;
+}
+
+
+/* ===== ANIMATIONS ===== */
+
+@keyframes checkbox-pop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes count-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+  .spreadsheet-dashboard {
+    padding: 10px;
+  }
+
+  :root {
+    --sidebar-width: 140px;
+    --cell-width: 34px;
+    --bar-max-height: 80px;
+  }
+
+  .gp-fraction {
+    font-size: 17px !important;
+  }
+
+  .gp-percentage {
+    font-size: 20px !important;
+  }
+}
+
+/* ===== SCROLL SYNC ===== */
+.scroll-synced {
+  scroll-behavior: smooth;
+}
+
+/* ===== HOVER HIGHLIGHTS ===== */
+.checkbox-row:hover .checkbox-cell {
+  background-color: rgba(59, 130, 246, 0.04) !important;
+}
+
+/* ===== BAR HOVER ===== */
+.bar-container:hover .bar {
+  opacity: 0.85;
+  filter: brightness(1.1);
+}
+
+/* ===== WEEK DIVIDERS IN HABITS GRID ===== */
+.habits-week-header + .habits-week-header {
+  border-left: 1px solid var(--sheet-border);
+}

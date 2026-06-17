@@ -1,0 +1,173 @@
+// Habit Tracker - Prisma Schema
+// PostgreSQL database with NextAuth v5 integration
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// AUTH MODELS (NextAuth v5 required)
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String? // For credentials auth (bcrypt hashed)
+  level         Int       @default(1)
+  xp            Int       @default(0)
+  timezone      String    @default("UTC")
+  theme         String    @default("dark")
+
+  accounts    Account[]
+  sessions    Session[]
+  habits      Habit[]
+  completions HabitCompletion[]
+  dailyStats  DailyStats[]
+  weeklyStats WeeklyStats[]
+  moodEntries MoodEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============================================
+// APP MODELS
+// ============================================
+
+model Habit {
+  id          String  @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  icon        String  @default("✅")
+  color       String  @default("#7C3AED") // Violet primary
+  category    String  @default("general")
+  priority    Int     @default(0) // 0=low, 1=medium, 2=high
+  frequency   String  @default("daily") // daily, weekdays, weekends, custom
+  customDays  Int[]   @default([]) // [0-6] for Sunday-Saturday
+  goalCount   Int     @default(1) // Times per day/period
+  isArchived  Boolean @default(false)
+  order       Int     @default(0) // Drag-n-drop ordering
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions HabitCompletion[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, isArchived])
+}
+
+model HabitCompletion {
+  id        String   @id @default(cuid())
+  habitId   String
+  userId    String
+  date      DateTime @db.Date // Just the date portion
+  completed Boolean  @default(true)
+  note      String?
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+  @@index([habitId, date])
+}
+
+model DailyStats {
+  id                String   @id @default(cuid())
+  userId            String
+  date              DateTime @db.Date
+  totalHabits       Int      @default(0)
+  completedHabits   Int      @default(0)
+  completionRate    Float    @default(0)
+  xpEarned          Int      @default(0)
+  productivityScore Float    @default(0) // 0-100
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model WeeklyStats {
+  id              String   @id @default(cuid())
+  userId          String
+  weekStart       DateTime @db.Date
+  weekEnd         DateTime @db.Date
+  totalHabits     Int      @default(0)
+  completedHabits Int      @default(0)
+  completionRate  Float    @default(0)
+  bestDay         String?
+  worstDay        String?
+  currentStreak   Int      @default(0)
+  longestStreak   Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@index([userId])
+}
+
+model MoodEntry {
+  id     String   @id @default(cuid())
+  userId String
+  date   DateTime @db.Date
+  mood   Int // 1-5 scale
+  note   String?
+  energy Int? // 1-5 scale
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
